@@ -4,13 +4,19 @@
 
 **Звук там, где вы.** Неофициальное приложение для подключения Яндекс Станции и других классических Bluetooth-аудиоустройств к Windows.
 
-[Скачать установщик](https://github.com/klavinws-star/alice-connect/releases/download/v1.4.0/AliceConnect-Setup-x64.exe) · [Portable ZIP](https://github.com/klavinws-star/alice-connect/releases/download/v1.4.0/AliceConnect-Portable-x64.zip)
+[Скачать установщик](https://github.com/klavinws-star/alice-connect/releases/download/v1.4.1/AliceConnect-Setup-x64.exe) · [Portable ZIP](https://github.com/klavinws-star/alice-connect/releases/download/v1.4.1/AliceConnect-Portable-x64.zip)
 
 ## Интерфейс
 
 ![Демонстрация интерфейса](docs/images/demo.gif)
 
 Изображения получены из реальных элементов приложения с демонстрационными данными: [тёмная тема](docs/images/dark.png), [светлая тема](docs/images/light.png), [компактный режим](docs/images/compact.png), [мини-виджет](docs/images/widget.png), [медиаплеер](docs/images/media.png).
+
+## Что нового в 1.4.1
+
+- Центр управления вместо перегруженного набора кнопок, компактный режим и журнал событий.
+- Стилизованные числовые поля ночного режима и таймера.
+- Проверка обновлений по TLS 1.2 с учётом предварительных релизов. Проверка сертификатов сохранена.
 
 ## Что нового в 1.4
 
