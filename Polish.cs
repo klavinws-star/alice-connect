@@ -9,17 +9,17 @@ using System.Net;
 using System.Web.Script.Serialization;
 
 partial class App {
- Button hubButton;
+ Button hubButton,widgetButton;
  Label versionLabel;
  void InitPolish(){
  hubButton=B(T("Управление","Control center"),444,466,212,40,Card);
  ((Pill)hubButton).Glyph="grid";hubButton.Click+=(s,e)=>ShowHub();
  ((Pill)mediaButton).Glyph="music";((Pill)compactButton).Glyph="screen";
- versionLabel=L("v"+ReleaseVersion,32,520,382,22,9,Muted);versionLabel.TextAlign=ContentAlignment.MiddleLeft;
+ widgetButton=B(T("Музыкальный виджет","Music widget"),32,454,382,35,Card);((Pill)widgetButton).Glyph="music";widgetButton.Click+=(s,e)=>{if(MusicWidgetVisible)musicWidget.Close();else ShowMusicWidget();UpdateWidgetButton();};versionLabel=L("v"+ReleaseVersion,32,520,382,22,9,Muted);versionLabel.TextAlign=ContentAlignment.MiddleLeft;
  var item=new ToolStripMenuItem(T("Центр управления","Control center"));item.Name="hub";item.Click+=(s,e)=>{if(!Visible){Show();Opacity=1;ShowInTaskbar=true;Activate();}ShowHub();};tray.ContextMenuStrip.Items.Insert(3,item);
  }
  void LayoutPolish(){
- if(hubButton==null)return;SuspendLayout();try{AutoSize=false;MinimumSize=Size.Empty;MaximumSize=Size.Empty;
+ if(hubButton==null)return;SuspendLayout();try{ResetCaptionOffset();AutoSize=false;MinimumSize=Size.Empty;MaximumSize=Size.Empty;
  // Keep the original controls alive so the connection logic and accessibility remain intact.
  scan.Visible=repair.Visible=settings.Visible=diagnosticButton.Visible=updateButton.Visible=quickButton.Visible=studioButton.Visible=false;
  hubButton.Text=T("Управление","Control center");compactButton.Text=compact?T("Полный вид","Full view"):T("Компактный вид","Compact view");
@@ -31,13 +31,13 @@ partial class App {
  volumeLabel.Location=new Point(32,312);volumeLabel.Size=new Size(172,30);volumeSlider.Location=new Point(201,310);volumeSlider.Size=new Size(213,32);
  hint.Location=new Point(32,350);hint.Size=new Size(382,36);
  if(compact){art.Visible=false;list.Location=new Point(32,86);state.Location=new Point(32,140);on.Location=off.Location=new Point(32,178);preferences.Location=new Point(358,178);volumeLabel.Location=new Point(32,246);volumeSlider.Location=new Point(201,244);hint.Location=new Point(32,282);hint.Size=new Size(382,32);mediaButton.Location=new Point(32,323);mediaButton.Size=new Size(185,40);hubButton.Location=new Point(229,323);hubButton.Size=new Size(185,40);compactButton.Location=new Point(32,375);compactButton.Size=new Size(382,35);versionLabel.Visible=false;ClientSize=new Size(446,426);}
- else{versionLabel.Visible=true;art.Visible=true;art.Location=new Point(444,16);art.Size=new Size(440,410);mediaButton.Location=new Point(32,406);mediaButton.Size=new Size(185,42);hubButton.Location=new Point(229,406);hubButton.Size=new Size(185,42);compactButton.Location=new Point(668,442);compactButton.Size=new Size(216,42);versionLabel.Location=new Point(32,462);ClientSize=new Size(900,506);}
- var target=compact?new Size(446,426):new Size(900,506);ClientSize=target;Size=SizeFromClientSize(target); }finally{ResumeLayout(false);}Invalidate(true);
+ else{versionLabel.Visible=true;art.Visible=!HasWideScene;art.Location=new Point(444,16);art.Size=new Size(440,410);mediaButton.Location=new Point(32,406);mediaButton.Size=new Size(185,42);hubButton.Location=new Point(229,406);hubButton.Size=new Size(185,42);compactButton.Location=new Point(668,442);compactButton.Size=new Size(216,42);versionLabel.Location=new Point(32,462);ClientSize=new Size(900,506);}
+ LayoutInlinePlayer();if(widgetButton!=null){widgetButton.Bounds=compact?new Rectangle(32,playerExpanded?539:418,382,35):new Rectangle(444,442,212,42);UpdateWidgetButton();}var target=compact?new Size(446,playerExpanded?589:467):new Size(900,506);FitCaption(target);SyncWideScene(); }finally{ResumeLayout(false);}Invalidate(true);
  }
  Pill HubTile(string title,string glyph,int x,int y,int w){var b=StudioPill(title,x,y,w,42);b.Glyph=glyph;return b;}
  async void ShowHub(){if(busy||dialogOpen)return;dialogOpen=true;int choice=0;
  try{using(var f=new ThemedDialog{Text=T("Центр управления","Control center"),ClientSize=new Size(620,520),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,BackColor=Bg,ForeColor=Ink,Font=new Font("Segoe UI",11)}){
- var title=StudioLabel(T("Центр управления","Control center"),26,18,568,42);title.Font=new Font("Segoe UI",21,FontStyle.Bold);f.Controls.Add(title);
+ var title=StudioLabel(T("Центр управления","Control center"),26,18,568,42);title.Font=new Font("Segoe UI Semibold",21);f.Controls.Add(title);
  var desc=StudioLabel(T("Всё для подключения, звука и внешнего вида.","Connection, sound and appearance in one place."),26,64,568,25);desc.ForeColor=Muted;f.Controls.Add(desc);
  string[] headers={T("ЗВУК И ВНЕШНИЙ ВИД","SOUND & APPEARANCE"),T("УСТРОЙСТВА","DEVICES"),T("ПРИЛОЖЕНИЕ","APPLICATION")};
  string[] names={T("Режимы и таймер","Modes and timer"),T("Быстрые действия","Quick actions"),T("Мини-виджет","Mini widget"),T("Персонализация","Appearance"),T("Обновить список","Refresh devices"),T("Восстановить пару","Repair pairing"),T("Настройки Bluetooth","Bluetooth settings"),T("Диагностика","Diagnostics"),T("Настройки приложения","App settings"),T("Проверить обновления","Check updates")};
@@ -63,7 +63,7 @@ partial class App {
  Controls.AddRange(new Control[]{minus,edit,plus});Value=n;Height=36;Width=130;
  }
  protected override void OnResize(EventArgs e){base.OnResize(e);if(edit==null)return;minus.Bounds=new Rectangle(2,2,30,Height-4);plus.Bounds=new Rectangle(Width-32,2,30,Height-4);edit.Bounds=new Rectangle(34,Math.Max(2,(Height-edit.PreferredHeight)/2),Math.Max(20,Width-68),edit.PreferredHeight);}
- protected override void OnPaintBackground(PaintEventArgs e){PaintControlBackdrop(e.Graphics,this);e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;using(var p=Round(new RectangleF(1,1,Width-2,Height-2),10)){using(var b=new SolidBrush(Surface))e.Graphics.FillPath(b,p);using(var pen=new Pen(dark?Color.FromArgb(79,67,103):Color.FromArgb(213,202,233)))e.Graphics.DrawPath(pen,p);}}
+ protected override void OnPaintBackground(PaintEventArgs e){PaintControlBackdrop(e.Graphics,this);e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;using(var p=Round(new RectangleF(1,1,Width-2,Height-2),10)){using(var b=new SolidBrush(Surface))e.Graphics.FillPath(b,p);using(var pen=new Pen(dark?Color.FromArgb(59,50,78):Color.FromArgb(213,202,233)))e.Graphics.DrawPath(pen,p);}}
  }
  sealed class EventList:Control{
  string[] entries;int first;
@@ -72,7 +72,7 @@ partial class App {
  protected override void OnMouseWheel(MouseEventArgs e){first=Math.Max(0,Math.Min(Math.Max(0,entries.Length-Math.Max(1,(Height-14)/34)),first+(e.Delta<0?1:-1)));Invalidate();base.OnMouseWheel(e);}
  protected override bool IsInputKey(Keys k){return k==Keys.Up||k==Keys.Down||base.IsInputKey(k);}
  protected override void OnKeyDown(KeyEventArgs e){if(e.KeyCode==Keys.Up||e.KeyCode==Keys.Down){first=Math.Max(0,Math.Min(Math.Max(0,entries.Length-Math.Max(1,(Height-14)/34)),first+(e.KeyCode==Keys.Down?1:-1)));Invalidate();e.Handled=true;}base.OnKeyDown(e);}
- protected override void OnPaint(PaintEventArgs e){var g=e.Graphics;PaintControlBackdrop(g,this);g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;using(var p=Round(new RectangleF(1,1,Width-2,Height-2),12)){using(var b=new SolidBrush(Surface))g.FillPath(b,p);using(var pen=new Pen(dark?Color.FromArgb(79,67,103):Color.FromArgb(213,202,233)))g.DrawPath(pen,p);}
+ protected override void OnPaint(PaintEventArgs e){var g=e.Graphics;PaintControlBackdrop(g,this);g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;using(var p=Round(new RectangleF(1,1,Width-2,Height-2),12)){using(var b=new SolidBrush(Surface))g.FillPath(b,p);using(var pen=new Pen(dark?Color.FromArgb(59,50,78):Color.FromArgb(213,202,233)))g.DrawPath(pen,p);}
  using(var dot=new SolidBrush(Purple))using(var time=new Font("Segoe UI",9))using(var body=new Font("Segoe UI",10)){
  if(entries.Length==0){TextRenderer.DrawText(g,"—",body,ClientRectangle,Muted,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);return;}
  for(int j=first,y=7;j<entries.Length&&y+28<Height;j++,y+=34){string line=entries[j],stamp=line.Length>=8?line.Substring(0,8):"",msg=line.Length>10?line.Substring(10):line;Color mark=Purple;string low=msg.ToLowerInvariant();if(low.Contains("отключ")||low.Contains("disconnected"))mark=Muted;else if(low.Contains("подключено")||low.Contains("connected"))mark=Good;else if(low.Contains("ошибка")||low.Contains("error")||low.Contains("failed"))mark=dark?Color.FromArgb(240,149,152):Color.FromArgb(180,63,80);using(var eventDot=new SolidBrush(mark))g.FillEllipse(eventDot,13,y+12,7,7);TextRenderer.DrawText(g,stamp,time,new Rectangle(31,y,72,30),Muted,TextFormatFlags.VerticalCenter);TextRenderer.DrawText(g,msg,body,new Rectangle(110,y,Width-134,30),Ink,TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);}
@@ -87,7 +87,7 @@ partial class App {
  static string FetchUpdate(){lock(updateLock){if(cachedVersion!=null&&DateTime.UtcNow-cachedAt<TimeSpan.FromMinutes(5))return cachedVersion;ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;string result;try{result=FetchFeed();}catch{var req=UpdateRequest("https://api.github.com/repos/klavinws-star/alice-connect/releases?per_page=30");req.Accept="application/vnd.github+json";using(var response=req.GetResponse())using(var reader=new StreamReader(response.GetResponseStream())){var releases=new JavaScriptSerializer().Deserialize<ReleaseItem[]>(reader.ReadToEnd());Version best=null;foreach(var r in releases){if(r.draft)continue;var v=ParseRelease(r.tag_name);if(v!=null&&(best==null||v>best))best=v;}if(best==null)throw new Exception("No release found");result=best.ToString();}}cachedVersion=result;cachedAt=DateTime.UtcNow;return result;}}
  void CheckUpdatePolished(){if(dialogOpen||busy)return;dialogOpen=true;try{
  using(var f=new ThemedDialog{Text=T("Обновления","Updates"),ClientSize=new Size(460,245),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,BackColor=Bg,ForeColor=Ink}){
- var title=StudioLabel(T("Обновления Alice Connect","Alice Connect updates"),24,18,412,40);title.Font=new Font("Segoe UI",18,FontStyle.Bold);var version=StudioLabel(T("Установлено: ","Installed: ")+ReleaseVersion,24,64,412,24);version.ForeColor=Muted;
+ var title=StudioLabel(T("Обновления Alice Connect","Alice Connect updates"),24,18,412,40);title.Font=new Font("Segoe UI Semibold",18);var version=StudioLabel(T("Установлено: ","Installed: ")+ReleaseVersion,24,64,412,24);version.ForeColor=Muted;
  var status=StudioLabel(T("Проверяем GitHub…","Checking GitHub…"),24,101,412,67);status.Font=new Font("Segoe UI",11);
  var link=StudioPill(T("Открыть релизы GitHub","Open GitHub releases"),24,182,412,40,true);link.Click+=(s,e)=>Process.Start("https://github.com/klavinws-star/alice-connect/releases");
  f.Controls.AddRange(new Control[]{title,version,status,link});

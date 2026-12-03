@@ -16,12 +16,12 @@ foreach($dir in @('Programs','DesktopDirectory')){
 if(!$KeepSettings){Remove-Item 'HKCU:\Software\AliceConnect' -Recurse -ErrorAction SilentlyContinue}
 Set-Location $env:TEMP
 # Delete only files that belong to Alice Connect; leave unrelated files in place.
-$known=@('AliceConnect.exe','MediaSession.ps1','README.md','Uninstall.cmd','Uninstall.ps1')
+$known=@('AliceConnect.exe','NAudio.dll','MediaSession.ps1','README.md','Uninstall.cmd','Uninstall.ps1')
 foreach($name in $known){$p=Join-Path $root $name;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force}}
 $tools=Join-Path $root 'tools'
 if(Test-Path -LiteralPath $tools){
  if(!((Get-Item -LiteralPath $tools).Attributes -band [IO.FileAttributes]::ReparsePoint)){
-  foreach($name in @('btaudio.exe','BluetoothDevicePairing.exe','BluetoothAudioSwitch-LICENSE.txt','BluetoothDevicePairing-LICENSE.txt')){$p=Join-Path $tools $name;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force}}
+  foreach($name in @('btaudio.exe','BluetoothDevicePairing.exe','BluetoothAudioSwitch-LICENSE.txt','BluetoothDevicePairing-LICENSE.txt','NAudio-LICENSE.txt')){$p=Join-Path $tools $name;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p -Force}}
   if(!(Get-ChildItem -LiteralPath $tools -Force)){Remove-Item -LiteralPath $tools}
  }
 }

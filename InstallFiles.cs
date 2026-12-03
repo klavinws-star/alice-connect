@@ -24,7 +24,7 @@ internal static class InstallFiles {
      Directory.CreateDirectory(Path.GetDirectoryName(dest));entry.ExtractToFile(dest,false);
     }
    }
-   foreach(string item in new[]{"AliceConnect.exe","MediaSession.ps1","Uninstall.cmd","Uninstall.ps1","tools\\btaudio.exe","tools\\BluetoothDevicePairing.exe"})
+   foreach(string item in new[]{"AliceConnect.exe","NAudio.dll","MediaSession.ps1","Uninstall.cmd","Uninstall.ps1","tools\\btaudio.exe","tools\\BluetoothDevicePairing.exe"})
     if(!File.Exists(Path.Combine(stage,item)))throw new IOException("Missing component: "+item);
    if(Directory.Exists(target)){Directory.Move(target,backup);moved=true;}
    Directory.Move(stage,target);done=true;
