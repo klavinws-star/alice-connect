@@ -7,8 +7,8 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.2.0.0")]
 partial class App:Form {
  static string Base=AppDomain.CurrentDomain.BaseDirectory;
  static string Audio=Path.Combine(Base,"tools","btaudio.exe");
@@ -183,9 +183,9 @@ partial class App:Form {
  do{var items=await Task.Run(()=>Parse(Run(Audio,"list --all",3500)));var actual=items.Find(x=>x.Name==d.Name);if(actual!=null){d.State=actual.State;d.Kind=actual.Kind;done=enable?actual.State=="Connected":actual.State=="Disconnected";if(done)break;}if(error!=null)break;await Task.Delay(250);}while(timer.ElapsedMilliseconds<10000);
  msg=done?(enable?T("Колонка подключена.","Speaker connected."):T("Колонка отключена.","Speaker disconnected.")):error??T("Windows ещё не подтвердила изменение.","Windows has not confirmed the change.");
  }catch(Exception ex){msg=ex.Message;}finally{Busy(false);}
- if(done&&!enable){previousConnected=false;knownConnection=true;desiredConnection=false;if(manual)Notify(T("Колонка отключена","Speaker disconnected"));}
+ if(done&&!enable){RecordObservation(d);previousConnected=false;knownConnection=true;desiredConnection=false;if(manual)Notify(T("Колонка отключена","Speaker disconnected"));}
  else if(done){Observe(d);}
- hint.Text=msg;UpdateTray();await RefreshEndpoint(done&&enable);
+ if(!done){lastFailure=msg;EventLog(msg);}hint.Text=msg;UpdateTray();await RefreshEndpoint(done&&enable);
  }
  async Task RepairPair(){
  if(busy)return;if(MessageBox.Show(T("Скажите: «Алиса, включи Bluetooth». После подтверждения нажмите ОК.","Say: “Alice, turn on Bluetooth”. After confirmation, press OK."),T("Поиск колонки","Find speaker"),MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
@@ -206,5 +206,5 @@ partial class App:Form {
  }}catch(Exception ex){MessageBox.Show(ex.Message,"Alice Connect");}finally{Busy(false);}await RefreshList();
  }
 
- [STAThread] static void Main(string[] args){if(args.Length==1&&args[0]=="--self-test"){var l=Parse("NAME STATUS TYPE\nTest Speaker  Connected  Audio\nPhone  Disconnected  Other\nStation  Disconnected  Other");Environment.Exit(l.Count==2&&l[0].State=="Connected"?0:1);}Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);bool first;bool boot=Array.IndexOf(args,"--startup")>=0;using(activation=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\AliceConnectActivate"))using(var gate=new System.Threading.Mutex(true,@"Local\AliceConnectInstance",out first)){if(!first){if(!boot)activation.Set();return;}try{Application.Run(new App(boot));}finally{gate.ReleaseMutex();}}}
+ [STAThread] static void Main(string[] args){if(args.Length==1&&args[0]=="--self-test"){var l=Parse("NAME STATUS TYPE\nTest Speaker  Connected  Audio\nPhone  Disconnected  Other\nStation  Disconnected  Other");Environment.Exit(l.Count==2&&l[0].State=="Connected"&&ExtendedTest()?0:1);}Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);bool first;bool boot=Array.IndexOf(args,"--startup")>=0;using(activation=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\AliceConnectActivate"))using(var gate=new System.Threading.Mutex(true,@"Local\AliceConnectInstance",out first)){if(!first){if(!boot)activation.Set();return;}try{Application.Run(new App(boot));}finally{gate.ReleaseMutex();}}}
 }
