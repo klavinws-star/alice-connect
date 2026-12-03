@@ -1,0 +1,21 @@
+param([string]$Tools=(Join-Path $PSScriptRoot 'tools'))
+$ErrorActionPreference='Stop'
+$root=Split-Path $PSScriptRoot -Parent
+$out=Join-Path $root 'dist'
+$app=Join-Path $out 'Alice Connect'
+$csc="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+New-Item -ItemType Directory -Force "$app\tools" | Out-Null
+Copy-Item "$Tools\btaudio.exe","$Tools\BluetoothDevicePairing.exe" "$app\tools" -Force
+Copy-Item "$PSScriptRoot\third-party\*" "$app\tools" -Force
+Copy-Item "$PSScriptRoot\README.md","$PSScriptRoot\Uninstall.cmd" $app -Force
+& $csc /nologo /target:winexe /platform:x64 /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /out:"$app\AliceConnect.exe" "$PSScriptRoot\AliceConnect.cs"
+if($LASTEXITCODE -ne 0){throw 'App compilation failed'}
+$t=Start-Process "$app\AliceConnect.exe" -ArgumentList '--self-test' -Wait -PassThru
+if($t.ExitCode -ne 0){throw 'Self-test failed'}
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip=Join-Path $out 'AliceConnect-Portable-x64.zip'
+if(Test-Path $zip){Remove-Item $zip}
+[IO.Compression.ZipFile]::CreateFromDirectory($app,$zip,[IO.Compression.CompressionLevel]::Optimal,$false)
+& $csc /nologo /target:winexe /platform:x64 /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:Microsoft.CSharp.dll /resource:"$zip,payload.zip" /out:"$out\AliceConnect-Setup-x64.exe" "$PSScriptRoot\Setup.cs"
+if($LASTEXITCODE -ne 0){throw 'Setup compilation failed'}
+Get-FileHash "$out\AliceConnect-Setup-x64.exe",$zip | ForEach-Object {"$($_.Hash.ToLower())  $([IO.Path]::GetFileName($_.Path))"} | Set-Content "$out\SHA256SUMS.txt" -Encoding ASCII
