@@ -19,7 +19,7 @@ partial class App {
  var item=new ToolStripMenuItem(T("Центр управления","Control center"));item.Name="hub";item.Click+=(s,e)=>{if(!Visible){Show();Opacity=1;ShowInTaskbar=true;Activate();}ShowHub();};tray.ContextMenuStrip.Items.Insert(3,item);
  }
  void LayoutPolish(){
- if(hubButton==null)return;SuspendLayout();
+ if(hubButton==null)return;SuspendLayout();try{AutoSize=false;MinimumSize=Size.Empty;MaximumSize=Size.Empty;
  // Keep the original controls alive so the connection logic and accessibility remain intact.
  scan.Visible=repair.Visible=settings.Visible=diagnosticButton.Visible=updateButton.Visible=quickButton.Visible=studioButton.Visible=false;
  hubButton.Text=T("Управление","Control center");compactButton.Text=compact?T("Полный вид","Full view"):T("Компактный вид","Compact view");
@@ -32,7 +32,7 @@ partial class App {
  hint.Location=new Point(32,350);hint.Size=new Size(382,36);
  if(compact){art.Visible=false;list.Location=new Point(32,86);state.Location=new Point(32,140);on.Location=off.Location=new Point(32,178);preferences.Location=new Point(358,178);volumeLabel.Location=new Point(32,246);volumeSlider.Location=new Point(201,244);hint.Location=new Point(32,282);hint.Size=new Size(382,32);mediaButton.Location=new Point(32,323);mediaButton.Size=new Size(185,40);hubButton.Location=new Point(229,323);hubButton.Size=new Size(185,40);compactButton.Location=new Point(32,375);compactButton.Size=new Size(382,35);versionLabel.Visible=false;ClientSize=new Size(446,426);}
  else{versionLabel.Visible=true;art.Visible=true;art.Location=new Point(444,16);art.Size=new Size(440,410);mediaButton.Location=new Point(32,406);mediaButton.Size=new Size(185,42);hubButton.Location=new Point(229,406);hubButton.Size=new Size(185,42);compactButton.Location=new Point(668,442);compactButton.Size=new Size(216,42);versionLabel.Location=new Point(32,462);ClientSize=new Size(900,506);}
- ResumeLayout();Invalidate(true);
+ var target=compact?new Size(446,426):new Size(900,506);ClientSize=target;Size=SizeFromClientSize(target); }finally{ResumeLayout(false);}Invalidate(true);
  }
  Pill HubTile(string title,string glyph,int x,int y,int w){var b=StudioPill(title,x,y,w,42);b.Glyph=glyph;return b;}
  async void ShowHub(){if(busy||dialogOpen)return;dialogOpen=true;int choice=0;
