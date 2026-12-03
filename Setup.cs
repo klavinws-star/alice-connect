@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.IO.Compression;
 using System.Reflection;
@@ -10,11 +10,11 @@ class Setup:Form{
  Label note; Button install; bool installed;
  static string Target=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Alice Connect");
  static string Shortcut=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Alice Connect.lnk");
- Setup(){Text="Установка Alice Connect";ClientSize=new Size(490,300);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;MinimizeBox=false;BackColor=Color.FromArgb(22,22,32);ForeColor=Color.White;Font=new Font("Segoe UI",10);
- Controls.Add(new Label{Text="ALICE / CONNECT",Location=new Point(28,24),Size=new Size(430,30),Font=new Font("Segoe UI",12,FontStyle.Bold),ForeColor=Color.FromArgb(170,147,255)});
- Controls.Add(new Label{Text="Колонка рядом.",Location=new Point(26,60),Size=new Size(430,50),Font=new Font("Segoe UI",25,FontStyle.Bold)});
- note=new Label{Text="Установим приложение в папку вашего пользователя и добавим ярлык в меню «Пуск». Права администратора не нужны.",Location=new Point(28,128),Size=new Size(430,80),ForeColor=Color.FromArgb(181,177,200)};Controls.Add(note);
- install=new Button{Text="Установить",Location=new Point(28,224),Size=new Size(434,48),FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(116,84,232),ForeColor=Color.White,Font=new Font("Segoe UI",12,FontStyle.Bold)};install.FlatAppearance.BorderSize=0;Controls.Add(install);
+ Setup(){Text="Установка Alice Connect";ClientSize=new Size(490,300);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;MinimizeBox=false;BackColor=Color.FromArgb(248,246,252);ForeColor=Color.FromArgb(48,38,66);Font=new Font("Segoe UI",10);
+ Controls.Add(new Label{Text="alice connect",Location=new Point(28,24),Size=new Size(430,30),Font=new Font("Segoe UI",12,FontStyle.Bold),ForeColor=Color.FromArgb(113,81,191)});
+ Controls.Add(new Label{Text="Звук там, где вы.",Location=new Point(26,60),Size=new Size(430,50),Font=new Font("Segoe UI",25,FontStyle.Bold)});
+ note=new Label{Text="Установим приложение в папку вашего пользователя и добавим ярлык в меню «Пуск». Права администратора не нужны.",Location=new Point(28,128),Size=new Size(430,80),ForeColor=Color.FromArgb(111,102,128)};Controls.Add(note);
+ install=new Button{Text="Установить",Location=new Point(28,224),Size=new Size(434,48),FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(113,81,191),ForeColor=Color.White,Font=new Font("Segoe UI",12,FontStyle.Bold)};install.FlatAppearance.BorderSize=0;Controls.Add(install);
  install.Click+=async(s,e)=>{if(installed){Process.Start(Path.Combine(Target,"AliceConnect.exe"));Close();return;}install.Enabled=false;note.Text="Устанавливаем…";try{await Task.Run(()=>Install());note.Text="Готово! Alice Connect установлен.";install.Text="Открыть Alice Connect";install.Enabled=true;installed=true;}catch(Exception ex){note.Text="Не удалось установить: "+ex.Message;install.Enabled=true;}};
  }
  static void Install(){Directory.CreateDirectory(Target);using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))using(var archive=new ZipArchive(stream,ZipArchiveMode.Read)){foreach(var entry in archive.Entries){if(string.IsNullOrEmpty(entry.Name))continue;string dest=Path.GetFullPath(Path.Combine(Target,entry.FullName));if(!dest.StartsWith(Target+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new Exception("Invalid archive");Directory.CreateDirectory(Path.GetDirectoryName(dest));entry.ExtractToFile(dest,true);}}dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));dynamic link=shell.CreateShortcut(Shortcut);link.TargetPath=Path.Combine(Target,"AliceConnect.exe");link.WorkingDirectory=Target;link.Save();}
