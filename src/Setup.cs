@@ -7,8 +7,8 @@ using System.Windows.Forms;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using Microsoft.Win32;
-[assembly: System.Reflection.AssemblyVersion("1.6.7.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.6.7.0")]
+[assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.0.0.0")]
 class Setup:Form{
  static readonly Color Ink=Color.FromArgb(248,245,255),Muted=Color.FromArgb(192,180,212),Panel=Color.FromArgb(42,34,57),Accent=Color.FromArgb(165,112,235);
  const string Pref=@"Software\AliceConnect",Run=@"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -57,7 +57,7 @@ class Setup:Form{
 
  Setup(){
  Text="Установка Alice Connect";ClientSize=new Size(542,516);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;MinimizeBox=false;DoubleBuffered=true;AutoScaleMode=AutoScaleMode.Dpi;BackColor=Panel;ForeColor=Ink;Font=new Font("Segoe UI",10);Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
- var version=TextAt("ALICE CONNECT  /  1.6.7",28,20,486,22,10,true);version.ForeColor=Accent;
+ var version=TextAt("ALICE CONNECT  /  2.0.0",28,20,486,22,10,true);version.ForeColor=Accent;
  TextAt("Ваш звук. Ваши правила.",26,50,490,48,25,true);
  TextAt("Выберите, как приложение будет выглядеть и запускаться. Всё можно изменить позже.",28,105,486,43,10);
  TextAt("Режим запуска",28,156,234,24,10,true);TextAt("Оформление",280,156,234,24,10,true);

@@ -7,8 +7,8 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-[assembly: System.Reflection.AssemblyVersion("1.6.7.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.6.7.0")]
+[assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.0.0.0")]
 partial class App:Form {
  static bool previewRendering=false,explicitWindow=false,explicitWidget=false; protected override bool ShowWithoutActivation{get{return previewRendering;}}
  static string Base=AppDomain.CurrentDomain.BaseDirectory;

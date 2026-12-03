@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Management;
 
 partial class App {
- const string ReleaseVersion="1.6.7";
+ const string ReleaseVersion="2.0.0";
  const string ReleaseUrl="https://github.com/klavinws-star/alice-connect/releases/latest";
  bool autoRecover,autoOutput,notify,compact,english,systemTheme,dialogOpen,refreshing,startupSequence;
  bool desiredConnection,previousConnected,knownConnection,manualHold;

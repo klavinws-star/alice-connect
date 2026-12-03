@@ -5,7 +5,7 @@ partial class App {
  bool endpointReading,volumeWriting;
  int volumeGeneration,queuedVolume=-1;
  string queuedDevice="",confirmedDevice="";
- DateTime endpointLastGood;
+ DateTime endpointLastGood,endpointLastDiscovery;
  Timer audioPoll;
  string AudioName(){var d=list.SelectedItem as Device;return d==null?lastDevice:d.Kind=="Audio"?d.Name:"";}
  bool SameAudio(string name){return !string.IsNullOrEmpty(name)&&string.Equals(AudioName(),name,StringComparison.OrdinalIgnoreCase);}
@@ -16,22 +16,25 @@ partial class App {
  audioPoll.Start();FormClosed+=(s,e)=>{audioPoll.Stop();audioPoll.Dispose();};
  }
  void PresentVolume(int n){
- volumeValue=n;volumeLoading=true;
+ bool changed=volumeValue!=n||volumeSlider.Enabled!=AudioAvailable;volumeValue=n;volumeLoading=true;
  try{if(!volumeSlider.Capture)volumeSlider.Value=n;volumeSlider.Enabled=AudioAvailable;volumeLabel.Text=T("Громкость","Volume")+"  "+n+"%";}finally{volumeLoading=false;}
- UpdateFlyout();UpdateMini();SyncMusicWidget();
+ if(changed){UpdateFlyout();UpdateMini();SyncMusicWidget();}
  }
  async Task RecoverEndpoint(bool route){
  if(endpointReading||volumeWriting||IsDisposed)return;
  string name=AudioName();if(string.IsNullOrEmpty(name))return;
  endpointReading=true;int version=volumeGeneration;
  try{
- var ep=await Task.Run(()=>WindowsAudio.Find(name));
- if(IsDisposed||!SameAudio(name))return;
- if(ep==null)throw new InvalidOperationException("Audio endpoint not ready");
- if(route&&autoOutput)await Task.Run(()=>{if(!WindowsAudio.IsDefault(ep.Id))WindowsAudio.SetDefault(ep.Id);});
- int n=await Task.Run(()=>WindowsAudio.GetVolume(ep.Id));
+ string cached=AudioAvailable&&!route&&(DateTime.UtcNow-endpointLastDiscovery).TotalSeconds<10?endpointId:"";
+ bool setRoute=route&&autoOutput;
+ var result=await Task.Run(()=>{
+  if(cached!="")try{return Tuple.Create(cached,WindowsAudio.GetVolume(cached),false);}catch{}
+  var ep=WindowsAudio.Find(name);if(ep==null)throw new InvalidOperationException("Audio endpoint not ready");
+  if(setRoute&&!WindowsAudio.IsDefault(ep.Id))WindowsAudio.SetDefault(ep.Id);
+  return Tuple.Create(ep.Id,WindowsAudio.GetVolume(ep.Id),true);
+ });
  if(IsDisposed||!SameAudio(name)||version!=volumeGeneration||volumeWriting)return;
- endpointId=ep.Id;confirmedDevice=name;endpointLastGood=DateTime.UtcNow;
+ endpointId=result.Item1;confirmedDevice=name;endpointLastGood=DateTime.UtcNow;if(result.Item3)endpointLastDiscovery=endpointLastGood;int n=result.Item2;
  if(nightEnabled&&n>Capped(n)&&!audioAction){RequestVolume(Capped(n));return;}
  PresentVolume(n);
  }catch(Exception ex){
