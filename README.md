@@ -9,7 +9,7 @@
 Подключайте Алису к Windows одним нажатием. Управляйте музыкой, громкостью и Bluetooth прямо с рабочего стола.
 
 [![Full](https://img.shields.io/badge/FULL-1.6.7%20preview-8B68C7?style=for-the-badge)](https://github.com/klavinws-star/alice-connect/releases/tag/v1.6.7)
-[![Lite](https://img.shields.io/badge/LITE-1.0.0-514267?style=for-the-badge)](https://github.com/klavinws-star/alice-connect/releases/tag/lite-v1.0.0)
+[![Lite](https://img.shields.io/badge/LITE-1.1.0%20native-514267?style=for-the-badge)](https://github.com/klavinws-star/alice-connect/releases/tag/lite-v1.1.0)
 [![Windows](https://img.shields.io/badge/Windows-x64-343047?style=for-the-badge)](#совместимость)
 
 </div>
@@ -21,7 +21,9 @@
 | Полноценное приложение для управления звуком | Только подключение колонки, ничего лишнего |
 | Музыкальный виджет, плеер, 12 визуальных режимов, темы | Запуск с рабочего стола или необязательный значок трея |
 | Настройки запуска, таймер, диагностика и восстановление пары | После подключения процесс завершается |
-| [**Скачать установщик EXE**](https://github.com/klavinws-star/alice-connect/releases/download/v1.6.7/AliceConnect-Setup-x64.exe) · [Portable ZIP](https://github.com/klavinws-star/alice-connect/releases/download/v1.6.7/AliceConnect-Portable-x64.zip) | [**Скачать Lite ZIP**](https://github.com/klavinws-star/alice-connect/releases/download/lite-v1.0.0/AliceConnect-Lite-x64.zip) |
+| [**Скачать установщик EXE**](https://github.com/klavinws-star/alice-connect/releases/download/v1.6.7/AliceConnect-Setup-x64.exe) · [Portable ZIP](https://github.com/klavinws-star/alice-connect/releases/download/v1.6.7/AliceConnect-Portable-x64.zip) | [**Lite EXE (329 КБ)**](https://github.com/klavinws-star/alice-connect/releases/download/lite-v1.1.0/AliceConnect-Lite-Setup-x64.exe) · [ZIP (166 КБ)](https://github.com/klavinws-star/alice-connect/releases/download/lite-v1.1.0/AliceConnect-Lite-x64.zip) |
+
+Lite Native работает с классическими Bluetooth-аудиовыходами. Для несовместимых контроллеров сохранена [Lite 1.0.0](https://github.com/klavinws-star/alice-connect/releases/tag/lite-v1.0.0).
 
 Обе версии предварительные. Для максимально простого подключения без фоновой нагрузки выберите Lite. Для управления музыкой и расширенных возможностей — Full.
 
