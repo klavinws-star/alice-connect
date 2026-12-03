@@ -8,7 +8,7 @@ New-Item -ItemType Directory -Force "$app\tools" | Out-Null
 Copy-Item "$Tools\btaudio.exe","$Tools\BluetoothDevicePairing.exe" "$app\tools" -Force
 Copy-Item "$PSScriptRoot\third-party\*" "$app\tools" -Force
 Copy-Item "$PSScriptRoot\README.md","$PSScriptRoot\Uninstall.cmd" $app -Force
-& $csc /nologo /target:winexe /platform:x64 /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Management.dll /r:Accessibility.dll /win32icon:"$PSScriptRoot\assets\app.ico" /resource:"$PSScriptRoot\assets\speaker.png,speaker.png" /resource:"$PSScriptRoot\assets\scene.png,scene.png" /resource:"$PSScriptRoot\assets\app-icon.png,brand.png" /out:"$app\AliceConnect.exe" "$PSScriptRoot\AliceConnect.cs" "$PSScriptRoot\Features.cs" "$PSScriptRoot\WindowsAudio.cs" "$PSScriptRoot\SmoothSlider.cs" "$PSScriptRoot\QuickActions.cs"
+& $csc /nologo /target:winexe /platform:x64 /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Management.dll /r:Accessibility.dll /win32icon:"$PSScriptRoot\assets\app.ico" /resource:"$PSScriptRoot\assets\speaker.png,speaker.png" /resource:"$PSScriptRoot\assets\scene.png,scene.png" /resource:"$PSScriptRoot\assets\app-icon.png,brand.png" /out:"$app\AliceConnect.exe" "$PSScriptRoot\AliceConnect.cs" "$PSScriptRoot\Features.cs" "$PSScriptRoot\WindowsAudio.cs" "$PSScriptRoot\SmoothSlider.cs" "$PSScriptRoot\QuickActions.cs" "$PSScriptRoot\StudioModes.cs"
 if($LASTEXITCODE -ne 0){throw 'App compilation failed'}
 $t=Start-Process "$app\AliceConnect.exe" -ArgumentList '--self-test' -Wait -PassThru
 if($t.ExitCode -ne 0){throw 'Self-test failed'}
