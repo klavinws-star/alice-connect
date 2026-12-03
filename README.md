@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/assets/banner.png" alt="Alice Connect" width="100%">
+<img src="docs/images/promo/hero.png" alt="Alice Connect" width="100%">
 
 **Ваша Алиса. Ваш компьютер. Ваш звук.**
 
@@ -25,19 +25,20 @@ Windows x64 · Без аккаунта · Локальная работа
 
 **Обычному пользователю достаточно скачать один установщик.** Portable нужен только для запуска без установки.
 
-## Интерфейс
+## Две версии. Один звук.
 
 <div align="center">
-<img src="docs/images/2.0/main.png" alt="Главное окно Alice Connect 2.0" width="100%">
+<img src="docs/images/promo/editions.png" alt="Alice Connect Full и Lite" width="100%">
+
+[**Скачать Full**](https://github.com/klavinws-star/alice-connect/releases/latest/download/AliceConnect-Full-Setup.exe) · [**Скачать Lite**](https://github.com/klavinws-star/alice-connect/releases/latest/download/AliceConnect-Lite-Setup.exe)
 
 <table><tr>
-<td align="center" width="50%"><img src="docs/images/2.0/tray.png" alt="Компактная панель трея" width="300"><br><b>Компактный трей</b></td>
-<td align="center" width="50%"><img src="docs/images/2.0/widget.png" alt="Музыкальный виджет" width="380"><br><b>Alice Music</b></td>
+<td align="center" width="50%"><a href="docs/images/promo/full.png"><img src="docs/images/promo/full.png" alt="Alice Connect — управление колонкой" width="100%"></a></td>
+<td align="center" width="50%"><a href="docs/images/promo/tray.png"><img src="docs/images/promo/tray.png" alt="Alice Connect — трей и музыка" width="100%"></a></td>
 </tr></table>
-<img src="docs/images/2.0/gallery.png" alt="Галерея тем и музыкальных эффектов" width="80%">
 </div>
 
-Снимки интерфейса текущей сборки с демонстрационными данными.
+*Презентационные иллюстрации. [Реальные скриншоты версии 2.0](docs/INTERFACE.md) доступны отдельно.*
 
 ## Начало работы
 
