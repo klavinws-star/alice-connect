@@ -1,0 +1,38 @@
+name: Ошибка / Bug report
+description: Проблема с подключением, треем или интерфейсом
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Версия Alice Connect / Version
+      placeholder: 1.5.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Версия Windows / Windows version
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Колонка и Bluetooth-адаптер / Speaker and adapter
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги для воспроизведения / Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Что произошло и что ожидалось / Actual and expected results
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Диагностика (необязательно) / Diagnostics (optional)
+      description: Удалите личные данные, имена устройств и адреса перед публикацией. / Remove personal data, device names and addresses before posting.
