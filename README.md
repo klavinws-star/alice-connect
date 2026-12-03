@@ -1,10 +1,10 @@
-![Alice Connect](banner.svg)
+![Alice Connect](assets/banner.png)
 
 # Alice Connect
 
 **Звук там, где вы.** Неофициальное приложение для подключения Яндекс Станции и других классических Bluetooth-аудиоустройств к Windows.
 
-[Скачать для Windows](https://github.com/klavinws-star/alice-connect/releases/tag/v0.1.1)
+[Скачать для Windows](https://github.com/klavinws-star/alice-connect/releases/tag/v0.1.2)
 
 ## Как пользоваться
 
@@ -42,4 +42,4 @@ Windows 10 2004+ / Windows 11, x64, Bluetooth-адаптер, .NET Framework 4.8
 
 ## Статус
 
-0.1.1 — предварительная версия. Сборка и тест парсера проверены; полное сопряжение и подключение на разных моделях и чистой Windows ещё требуют проверки.
+0.1.2 — предварительная версия. Сборка и тест парсера проверены; полное сопряжение и подключение на разных моделях и чистой Windows ещё требуют проверки.

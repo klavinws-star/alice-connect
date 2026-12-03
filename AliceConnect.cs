@@ -27,25 +27,17 @@ class App:Form {
  }
  class SpeakerArt:Control {
  public bool Connected;
- public SpeakerArt(){SetStyle(ControlStyles.UserPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.AllPaintingInWmPaint,true);}
- protected override void OnPaint(PaintEventArgs e){var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;g.Clear(Parent.BackColor);g.ScaleTransform(Width/360f,Height/220f);
- using(var p=Round(new RectangleF(0,0,360,220),30))using(var brush=new System.Drawing.Drawing2D.LinearGradientBrush(new RectangleF(0,0,360,220),Color.FromArgb(236,225,255),Color.FromArgb(249,231,236),25f)){g.FillPath(brush,p);g.SetClip(p);}
- using(var pen=new Pen(Color.FromArgb(205,187,232),1.2f)){g.DrawEllipse(pen,105,22,150,150);g.DrawEllipse(pen,86,3,188,188);g.DrawEllipse(pen,65,-18,230,230);}
- using(var b=new SolidBrush(Color.FromArgb(45,99,68,124)))g.FillEllipse(b,122,177,116,15);
- using(var p=Round(new RectangleF(127,41,106,140),37))using(var b=new System.Drawing.Drawing2D.LinearGradientBrush(new RectangleF(127,41,106,140),Color.FromArgb(174,142,237),Color.FromArgb(100,77,164),0f))g.FillPath(b,p);
- using(var p=Round(new RectangleF(135,91,90,80),23))using(var b=new SolidBrush(Color.FromArgb(34,255,255,255)))g.FillPath(b,p);
- using(var pen=new Pen(Color.FromArgb(62,244,238,255),1)){for(int y=99;y<=160;y+=5){int inset=y<110||y>153?13:6;g.DrawLine(pen,135+inset,y,225-inset,y);}}
- using(var b=new SolidBrush(Color.FromArgb(245,238,255)))g.FillEllipse(b,150,47,60,26);
- using(var pen=new Pen(Connected?Color.FromArgb(104,169,143):Color.FromArgb(157,122,227),3))g.DrawEllipse(pen,162,52,36,16);
- using(var b=new SolidBrush(Color.FromArgb(109,85,165)))g.FillEllipse(b,176,57,8,7);
- using(var p=Round(new RectangleF(247,153,95,37),18))using(var b=new SolidBrush(Color.FromArgb(246,242,255)))g.FillPath(b,p);
- using(var b=new SolidBrush(Connected?Color.FromArgb(61,148,114):Color.FromArgb(143,122,185)))g.FillEllipse(b,258,167,8,8);
- using(var f=new Font("Segoe UI",8,FontStyle.Bold))using(var b=new SolidBrush(Color.FromArgb(75,58,108)))g.DrawString(Connected?"ONLINE":"BLUETOOTH",f,b,271,164);
+ readonly Image picture;
+ public SpeakerArt(){SetStyle(ControlStyles.UserPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.AllPaintingInWmPaint,true);using(var stream=System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("speaker.png")){using(var im=Image.FromStream(stream))picture=new Bitmap(im);}}
+ protected override void Dispose(bool disposing){if(disposing&&picture!=null)picture.Dispose();base.Dispose(disposing);}
+ protected override void OnPaint(PaintEventArgs e){var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;g.PixelOffsetMode=System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;g.Clear(Parent.BackColor);float scale=Math.Min(Width/(float)picture.Width,Height/(float)picture.Height);float w=picture.Width*scale,h=picture.Height*scale;g.DrawImage(picture,(Width-w)/2,(Height-h)/2,w,h);}
  }
- }
+ [System.Runtime.InteropServices.DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd,int attr,ref int value,int size);
+ static int RGB(Color c){return c.R|(c.G<<8)|(c.B<<16);}
+ protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);try{int light=0;DwmSetWindowAttribute(Handle,20,ref light,4);DwmSetWindowAttribute(Handle,19,ref light,4);int caption=RGB(Bg),text=RGB(Ink),border=RGB(Color.FromArgb(232,224,242)),round=2;DwmSetWindowAttribute(Handle,35,ref caption,4);DwmSetWindowAttribute(Handle,36,ref text,4);DwmSetWindowAttribute(Handle,34,ref border,4);DwmSetWindowAttribute(Handle,33,ref round,4);}catch{}}
  SpeakerArt art;
  Button B(string t,int x,int y,int w,int h,Color c){var b=new Pill{Text=t,Location=new Point(x,y),Size=new Size(w,h),Fill=c,Ink=c==Purple?Color.White:Ink,Font=new Font("Segoe UI",10,FontStyle.Bold)};Controls.Add(b);return b;}
- App(){Text="Alice Connect";ClientSize=new Size(424,645);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;BackColor=Bg;ForeColor=Ink;Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.Dpi;DoubleBuffered=true;
+ App(){Text="Alice Connect";ClientSize=new Size(424,645);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;BackColor=Bg;ForeColor=Ink;Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.Dpi;DoubleBuffered=true;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
  L("alice connect",30,19,364,42,23,Ink,FontStyle.Bold);
  L("Звук там, где вы.",32,62,360,27,11,Muted);
  art=new SpeakerArt{Location=new Point(32,101),Size=new Size(360,220)};Controls.Add(art);
@@ -60,7 +52,26 @@ class App:Form {
  void Busy(bool b){busy=b;scan.Enabled=repair.Enabled=list.Enabled=!b;UpdateState();}
  void UpdateState(){var d=list.SelectedItem as Device;bool connected=d!=null&&d.State=="Connected";on.Visible=!connected;off.Visible=connected;on.Enabled=!busy&&d!=null&&d.Kind=="Audio"&&!connected;off.Enabled=!busy&&d!=null&&d.Kind=="Audio"&&connected;art.Connected=connected;art.Invalidate();if(busy){state.Text="Проверяем подключение…";state.ForeColor=Muted;return;}state.Text=d==null?"Устройство не найдено":connected?"●  Колонка подключена":d.Kind=="Other"?"Аудиопрофиль недоступен":"○  Не подключено";state.ForeColor=connected?Color.FromArgb(47,126,97):Ink;}
  async Task RefreshList(){if(busy)return;Busy(true);try{var prev=list.SelectedItem as Device;var items=await Task.Run(()=>Parse(Run(Audio,"list --all")));list.Items.Clear();foreach(var d in items)list.Items.Add(d);if(items.Count>0){int i=items.FindIndex(d=>prev!=null&&d.Name==prev.Name);if(i<0)i=items.FindIndex(d=>Regex.IsMatch(d.Name,"яндекс|yandex|алиса|alice|станция|station",RegexOptions.IgnoreCase));list.SelectedIndex=i<0?0:i;}hint.Text=items.Count==0?"Добавьте колонку в Bluetooth Windows.":"Выход звука можно выбрать в настройках Windows.";}catch(Exception ex){hint.Text=ex.Message;}finally{Busy(false);}}
- async Task Change(bool enable){var d=list.SelectedItem as Device;if(d==null||busy)return;Busy(true);string msg;try{if(d.Name.Contains("\"")||d.Name.Contains("\\")||d.Name.Contains("\r")||d.Name.Contains("\n"))throw new Exception("Недопустимое имя устройства.");await Task.Run(()=>Run(Audio,(enable?"connect ":"disconnect ")+"\""+d.Name+"\""));await Task.Delay(3500);msg="Запрос отправлен. Проверьте состояние."; }catch(Exception ex){msg=ex.Message;}finally{Busy(false);}await RefreshList();hint.Text=msg;}
+ async Task Change(bool enable){
+ var d=list.SelectedItem as Device;if(d==null||busy)return;
+ Busy(true);state.Text=enable?"Подключаем колонку…":"Отключаем колонку…";hint.Text="Отправляем запрос Windows.";
+ string msg="";
+ try{
+ if(d.Name.Contains("\"")||d.Name.Contains("\\")||d.Name.Contains("\r")||d.Name.Contains("\n"))throw new Exception("Недопустимое имя устройства.");
+ await Task.Run(()=>Run(Audio,(enable?"connect ":"disconnect ")+"\""+d.Name+"\""));
+ var timer=Stopwatch.StartNew();bool done=false;
+ hint.Text="Ожидаем подтверждение от Bluetooth.";
+ do{
+ var items=await Task.Run(()=>Parse(Run(Audio,"list --all")));
+ var actual=items.Find(x=>x.Name==d.Name);
+ if(actual!=null){d.State=actual.State;d.Kind=actual.Kind;done=enable?actual.State=="Connected":actual.State=="Disconnected";if(done)break;}
+ await Task.Delay(350);
+ }while(timer.ElapsedMilliseconds<12000);
+ msg=done?(enable?"Колонка подключена.":"Колонка отключена."):"Windows ещё не подтвердила изменение. Нажмите «Обновить».";
+ }catch(Exception ex){msg=ex.Message;}
+ finally{Busy(false);}
+ hint.Text=msg;
+ }
  async Task RepairPair(){
  if(busy)return;if(MessageBox.Show("Скажите: «Алиса, включи Bluetooth». После подтверждения нажмите ОК.","Поиск колонки",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
  Busy(true);try{
