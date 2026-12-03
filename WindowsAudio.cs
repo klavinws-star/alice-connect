@@ -34,4 +34,6 @@ internal static class WindowsAudio {
  static float Volume(string id,int value){IEnum e=null;IDevice d=null;object raw=null;try{e=(IEnum)new Enumerator();e.GetDevice(id,out d);Guid iid=typeof(IVolume).GUID;d.Activate(ref iid,23,IntPtr.Zero,out raw);var v=(IVolume)raw;if(value>=0){var ctx=Guid.Empty;v.SetMasterVolumeLevelScalar(Math.Max(0,Math.Min(100,value))/100f,ref ctx);}float f;v.GetMasterVolumeLevelScalar(out f);return f;}finally{Release(raw);Release(d);Release(e);}}
  public static int GetVolume(string id){return (int)Math.Round(Volume(id,-1)*100);}
  public static void SetVolume(string id,int n){Volume(id,n);}
-}
+ [ComImport,Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+ interface IMeter {void GetPeakValue(out float peak);void GetMeteringChannelCount(out int n);void GetChannelsPeakValues(int n,IntPtr values);void QueryHardwareSupport(out int mask);}
+ public static float Peak(string id){IEnum e=null;IDevice d=null;object raw=null;try{e=(IEnum)new Enumerator();e.GetDevice(id,out d);Guid iid=typeof(IMeter).GUID;d.Activate(ref iid,23,IntPtr.Zero,out raw);float p;((IMeter)raw).GetPeakValue(out p);return Math.Max(0,Math.Min(1,p));}finally{Release(raw);Release(d);Release(e);}}}
